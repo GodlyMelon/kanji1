@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Flashcards 63</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f3f5fc;color:#252b40;font-family:Arial,sans-serif}
+.container{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:22px;box-shadow:0 8px 30px #0001}
+h1{text-align:center;color:#5967d8}
+.top{display:flex;justify-content:space-between;color:#687086}
+.bar{height:9px;background:#eee;border-radius:20px;margin:15px 0 25px;overflow:hidden}
+.fill{height:100%;background:#6675e8;width:0;transition:.3s}
+.question{text-align:center;background:#f5f6fc;padding:30px;border-radius:18px;margin-bottom:20px}
+.kanji{font-size:65px;font-weight:bold}
+.subtitle{color:#777;margin-top:8px}
+.choices{display:grid;gap:12px}
+.choice{padding:16px;border:2px solid #e4e6ef;border-radius:13px;background:white;display:flex;align-items:center;gap:15px;cursor:pointer;text-align:left;font-size:18px}
+.choice:hover:not(:disabled){border-color:#6675e8;background:#f8f8ff}
+.choice:disabled{cursor:default}
+.num{background:#eeeef6;padding:7px 12px;border-radius:9px}
+.kana{font-weight:bold;flex:1}
+.meaning{font-size:13px;color:#777}
+.correct{border-color:#168653!important;background:#effaf4!important}
+.wrong{border-color:#c43d4b!important;background:#fff0f1!important}
+.feedback{display:none;margin-top:18px;padding:15px;border-radius:12px;line-height:1.6}
+.feedback.show{display:block}
+.good{background:#effaf4;color:#168653}
+.bad{background:#fff0f1;color:#b52e3b}
+button.action{border:0;border-radius:12px;padding:13px 18px;cursor:pointer;font-size:16px;font-weight:bold}
+.primary{background:#5967d8;color:white;flex:1}
+.secondary{background:#eeeef5;color:#444}
+.actions{display:flex;gap:10px;margin-top:20px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:flex;gap:10px;margin-top:20px}
+.stat{flex:1;background:#f6f7fb;padding:12px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px}
+.stat small{color:#777}
+.finish{text-align:center;display:none}
+.finish h2{font-size:30px}
+.final-score{font-size:55px;color:#5967d8;font-weight:bold}
+@media(max-width:450px){.container{padding:17px}.kanji{font-size:52px}.choice{padding:13px}.meaning{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="container" id="game">
+<h1>日本語 Flashcards</h1>
+<div class="top">
+<span id="counter">ข้อ 1 / 63</span>
+<span id="scoreLabel">คะแนน 0</span>
+</div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+
+<div class="question">
+<div class="kanji" id="kanji">全部</div>
+<div class="subtitle">เลือกคำอ่านฮิรางานะที่ถูกต้อง</div>
+</div>
+
+<div class="choices" id="choices"></div>
+<div class="feedback" id="feedback"></div>
+
+<div class="actions">
+<button class="action secondary" onclick="startGame()">เริ่มใหม่</button>
+<button class="action primary" id="next" onclick="nextQuestion()" disabled>ข้อต่อไป</button>
+</div>
+
+<div class="stats">
+<div class="stat"><strong id="correctCount">0</strong><small>ตอบถูก</small></div>
+<div class="stat"><strong id="wrongCount">0</strong><small>ตอบผิด</small></div>
+<div class="stat"><strong id="remaining">63</strong><small>เหลือ</small></div>
+</div>
+</div>
+
+<div class="container finish" id="finish">
+<h2>🎉 จบเกมแล้ว!</h2>
+<div class="final-score" id="finalScore">0 / 63</div>
+<p id="finalText"></p>
+<button class="action primary" onclick="startGame()">เล่นใหม่อีกครั้ง</button>
+</div>
+
+<script>
+const words = [
+["全部","ぜんぶ","ทั้งหมด"],
+["犬","いぬ","สุนัข"],
+["苦しい","くるしい","ทรมาน / ลำบาก"],
+["太る","ふとる","อ้วนขึ้น / น้ำหนักเพิ่มขึ้น"],
+["重い","おもい","หนัก"],
+["軽い","かるい","เบา"],
+["引く","ひく","ดึง / ลาก / ถอน"],
+["部屋","へや","ห้อง"],
+["本屋","ほんや","ร้านหนังสือ"],
+["鳥","とり","นก"],
+["低い","ひくい","เตี้ย / ต่ำ"],
+["首","くび","คอ"],
+["代わる","かわる","เปลี่ยนแทน"],
+["晴れる","はれる","(อากาศ) แจ่มใส"],
+["駅","えき","สถานีรถไฟ"],
+["草","くさ","หญ้า"],
+["野菜","やさい","ผัก"],
+["困る","こまる","ลำบาก / เดือดร้อน"],
+["立つ","たつ","ยืน / ลุกขึ้น"],
+["林","はやし","ป่าไม้เล็ก ๆ"],
+["牛","うし","วัว"],
+["村","むら","หมู่บ้าน"],
+["申す","もうす","กล่าว / พูด (ถ่อมตัว)"],
+["お父さん","おとうさん","คุณพ่อ"],
+["お母さん","おかあさん","คุณแม่"],
+["皆様","みなさま","ทุกท่าน"],
+["田中様","たなかさま","คุณทานากะ"],
+["最後","さいご","สุดท้าย"],
+["最近","さいきん","ช่วงนี้"],
+["お礼","おれい","คำขอบคุณ"],
+["池","いけ","สระน้ำ"],
+["運転","うんてん","การขับรถ"],
+["運ぶ","はこぶ","ขนย้าย"],
+["自転車","じてんしゃ","จักรยาน"],
+["走る","はしる","วิ่ง"],
+["声","こえ","เสียง (คนหรือสัตว์)"],
+["短い","みじかい","สั้น"],
+["食堂","しょくどう","โรงอาหาร"],
+["答える","こたえる","ตอบ / ตอบคำถาม"],
+["開ける","あける","เปิด"],
+["東","ひがし","ทิศตะวันออก"],
+["東京","とうきょう","โตเกียว"],
+["京都","きょうと","เกียวโต"],
+["茶色","ちゃいろ","สีน้ำตาล"],
+["お茶","おちゃ","ชา / น้ำชา"],
+["止まる","とまる","หยุด / จอด (หยุดเอง)"],
+["北","きた","ทิศเหนือ"],
+["東北","とうほく","ภูมิภาคโทโฮคุ"],
+["北海道","ほっかいどう","ฮอกไกโด"],
+["南","みなみ","ทิศใต้"],
+["不便","ふべん","ไม่สะดวก"],
+["工場","こうじょう","โรงงาน"],
+["森","もり","ป่า"],
+["体","からだ","ร่างกาย"],
+["協力","きょうりょく","ความร่วมมือ"],
+["売る","うる","ขาย"],
+["売店","ばいてん","ร้านขายของ"],
+["問題","もんだい","ปัญหา / ข้อคำถาม"],
+["社会","しゃかい","สังคม"],
+["会社","かいしゃ","บริษัท"],
+["西","にし","ทิศตะวันตก"],
+["西洋","せいよう","โลกตะวันตก"],
+["以上","いじょう","ตั้งแต่...ขึ้นไป / เท่านี้"]
+];
+
+// คำอ่านหลอกที่มีเสียงคล้ายคำตอบ
+const distractors = {
+"ぜんぶ":["せんふ","せんぶ","せんぷ"],
+"いぬ":["いね","いぬう","いの"],
+"くるしい":["くるし","くろしい","くるじい"],
+"ふとる":["ふどる","ふたる","ほとる"],
+"おもい":["おもう","おぼい","おもえ"],
+"かるい":["がるい","かろい","かるえ"],
+"ひく":["ひぐ","ひこ","ひき"],
+"へや":["へゃ","へよ","へわ"],
+"ほんや":["ほんにゃ","ほんよ","ぼんや"],
+"とり":["とれ","どり","とる"],
+"ひくい":["ひぐい","ひこい","ひくえ"],
+"くび":["くみ","くぴ","ぐび"],
+"かわる":["がわる","かわら","かある"],
+"はれる":["ばれる","はれろ","はられる"],
+"えき":["えぎ","いき","えけ"],
+"くさ":["ぐさ","くせ","くしゃ"],
+"やさい":["やざい","やさえ","やしゃい"],
+"こまる":["ごまる","こもる","こまろ"],
+"たつ":["だつ","たづ","たて"],
+"はやし":["ばやし","はやじ","はやす"],
+"うし":["うじ","うち","おし"],
+"むら":["むな","ぶら","むろ"],
+"もうす":["もおす","もうず","もす"],
+"おとうさん":["おとおさん","おとうざん","おとさん"],
+"おかあさん":["おかあざん","おかさん","おがあさん"],
+"みなさま":["みなざま","みなさね","みなさも"],
+"たなかさま":["たなかざま","たなかさね","たなかしま"],
+"さいご":["ざいご","さいこ","さいぐ"],
+"さいきん":["ざいきん","さいぎん","さいけん"],
+"おれい":["おれえ","おれり","おれいん"],
+"いけ":["いげ","いこ","いけえ"],
+"うんてん":["うんでん","うんてい","うんてんん"],
+"はこぶ":["はごぶ","はこぷ","はくぶ"],
+"じてんしゃ":["じでんしゃ","じてんじゃ","してんしゃ"],
+"はしる":["ばしる","はじる","はしろ"],
+"こえ":["ごえ","こい","こへ"],
+"みじかい":["みぢかい","みじがい","みじかえ"],
+"しょくどう":["しょくとう","じょくどう","しょくどお"],
+"こたえる":["ごたえる","こだえる","こたえろ"],
+"あける":["あげる","あきる","あけろ"],
+"ひがし":["びがし","ひかし","ひがじ"],
+"とうきょう":["どうきょう","とうきょ","ときょう"],
+"きょうと":["ぎょうと","きょと","きょうど"],
+"ちゃいろ":["じゃいろ","ちゃえろ","ちゃいろう"],
+"おちゃ":["おじゃ","おちや","おちゃあ"],
+"とまる":["どまる","とめる","とまろ"],
+"きた":["ぎた","きて","きだ"],
+"とうほく":["どうほく","とうぼく","とほく"],
+"ほっかいどう":["ほっがいどう","ほかいどう","ほっかいど"],
+"みなみ":["みなに","みなめ","びなみ"],
+"ふべん":["ぶべん","ふへん","ふべい"],
+"こうじょう":["ごうじょう","こうしょう","こうじょ"],
+"もり":["ぼり","もれ","むり"],
+"からだ":["がらだ","からた","かだら"],
+"きょうりょく":["ぎょうりょく","きょうりょぐ","きょりょく"],
+"うる":["うろ","うるう","うぬ"],
+"ばいてん":["ばいでん","はいでん","ばいてい"],
+"もんだい":["もんたい","ぼんだい","もんでい"],
+"しゃかい":["じゃかい","しゃがい","しゃかえ"],
+"かいしゃ":["がいしゃ","かいじゃ","かいしょ"],
+"にし":["にじ","みし","にす"],
+"せいよう":["ぜいよう","せいよ","せいおう"],
+"いじょう":["いしょう","いじょ","いちょう"]
+};
+
+let order=[],index=0,score=0,wrong=0,locked=false,options=[];
+
+function shuffle(array){
+ let a=[...array];
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function startGame(){
+ order=shuffle(words.map((_,i)=>i));
+ index=0;score=0;wrong=0;
+ document.getElementById("game").style.display="block";
+ document.getElementById("finish").style.display="none";
+ render();
+}
+
+function render(){
+ locked=false;
+ let word=words[order[index]];
+ document.getElementById("counter").textContent=`ข้อ ${index+1} / 63`;
+ document.getElementById("scoreLabel").textContent=`คะแนน ${score}`;
+ document.getElementById("progress").style.width=`${index/63*100}%`;
+ document.getElementById("kanji").textContent=word[0];
+ document.getElementById("feedback").className="feedback";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").disabled=true;
+ document.getElementById("next").textContent=index===62?"ดูผลคะแนน":"ข้อต่อไป";
+
+ let wrongAnswers=distractors[word[1]] || [
+  word[1]+"う",word[1].slice(0,-1)+"え",word[1].replace(/う/,"お")
+ ];
+ options=shuffle([word[1],...wrongAnswers.slice(0,3)]);
+
+ let box=document.getElementById("choices");
+ box.innerHTML="";
+ options.forEach((option,i)=>{
+  let button=document.createElement("button");
+  button.className="choice";
+  button.innerHTML=`
+   <span class="num">${i+1}</span>
+   <span class="kana">${option}</span>
+   <span class="meaning">${word[2]}</span>`;
+  button.onclick=()=>answer(i);
+  box.appendChild(button);
+ });
+ updateStats();
+}
+
+function answer(selected){
+ if(locked)return;
+ locked=true;
+ let word=words[order[index]];
+ let correct=options[selected]===word[1];
+ if(correct)score++;else wrong++;
+
+ [...document.querySelectorAll(".choice")].forEach((button,i)=>{
+  button.disabled=true;
+  if(options[i]===word[1])button.classList.add("correct");
+  if(i===selected&&!correct)button.classList.add("wrong");
+ });
+
+ let feedback=document.getElementById("feedback");
+ feedback.className="feedback show "+(correct?"good":"bad");
+ feedback.innerHTML=correct
+  ?`✓ ถูกต้อง! <b>${word[1]}</b> = ${word[2]}`
+  :`✗ ยังไม่ถูก คำตอบที่ถูกคือ <b>${word[1]}</b> = ${word[2]}`;
+
+ document.getElementById("scoreLabel").textContent=`คะแนน ${score}`;
+ document.getElementById("next").disabled=false;
+ updateStats();
+}
+
+function updateStats(){
+ document.getElementById("correctCount").textContent=score;
+ document.getElementById("wrongCount").textContent=wrong;
+ document.getElementById("remaining").textContent=63-index-(locked?1:0);
+}
+
+function nextQuestion(){
+ if(!locked)return;
+ index++;
+ if(index>=63){
+  document.getElementById("game").style.display="none";
+  document.getElementById("finish").style.display="block";
+  document.getElementById("finalScore").textContent=`${score} / 63`;
+  document.getElementById("finalText").textContent=`ตอบถูก ${score} ข้อ และตอบผิด ${wrong} ข้อ`;
+  return;
+ }
+ render();
+}
+
+startGame();
+</script>
+</body>
+</html>
