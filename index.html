@@ -3,107 +3,131 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japanese Flashcards 63</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมทบทวนคำศัพท์ภาษาญี่ปุ่น</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#f3f5fc;color:#252b40;font-family:Arial,sans-serif}
-.container{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:22px;box-shadow:0 8px 30px #0001}
-h1{text-align:center;color:#5967d8}
-.top{display:flex;justify-content:space-between;color:#687086}
-.bar{height:9px;background:#eee;border-radius:20px;margin:15px 0 25px;overflow:hidden}
-.fill{height:100%;background:#6675e8;width:0;transition:.3s}
-.question{text-align:center;background:#f5f6fc;padding:30px;border-radius:18px;margin-bottom:20px}
-.kanji{font-size:65px;font-weight:bold}
-.subtitle{color:#777;margin-top:8px}
-.choices{display:grid;gap:12px}
-.choice{padding:16px;border:2px solid #e4e6ef;border-radius:13px;background:white;display:flex;align-items:center;gap:15px;cursor:pointer;text-align:left;font-size:18px}
-.choice:hover:not(:disabled){border-color:#6675e8;background:#f8f8ff}
-.choice:disabled{cursor:default}
-.num{background:#eeeef6;padding:7px 12px;border-radius:9px}
-.kana{font-weight:bold;flex:1}
-.meaning{font-size:13px;color:#777}
-.correct{border-color:#168653!important;background:#effaf4!important}
-.wrong{border-color:#c43d4b!important;background:#fff0f1!important}
-.feedback{display:none;margin-top:18px;padding:15px;border-radius:12px;line-height:1.6}
-.feedback.show{display:block}
-.good{background:#effaf4;color:#168653}
-.bad{background:#fff0f1;color:#b52e3b}
-button.action{border:0;border-radius:12px;padding:13px 18px;cursor:pointer;font-size:15px;font-weight:bold}
-.secondary{background:#eeeef5;color:#444}
-.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.stats{display:flex;gap:10px;margin-top:20px}
-.stat{flex:1;background:#f6f7fb;padding:12px;border-radius:12px;text-align:center}
-.stat strong{display:block;font-size:22px}
-.stat small{color:#777}
+body{
+  margin:0;padding:20px;
+  font-family:Arial,"Tahoma",sans-serif;
+  background:#f1f5f9;color:#1e293b;
+}
+.container{
+  max-width:650px;margin:25px auto;
+  background:white;padding:25px;
+  border-radius:18px;
+  box-shadow:0 5px 25px #00000012;
+}
+h1{text-align:center;font-size:25px;margin-top:0}
+.subtitle{text-align:center;color:#64748b;margin-bottom:25px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;margin-bottom:20px;
+}
+.stat{
+  background:#f8fafc;padding:12px;
+  border-radius:12px;text-align:center;
+}
+.stat strong{display:block;font-size:22px;margin-top:5px}
+.progress-bg{
+  height:10px;background:#e2e8f0;
+  border-radius:20px;overflow:hidden;margin:10px 0 20px;
+}
+.progress{
+  height:100%;width:0;background:#3b82f6;
+  transition:width .3s;
+}
+.question-number{text-align:center;color:#64748b}
+.question{
+  text-align:center;font-size:48px;
+  font-weight:bold;margin:15px 0 25px;
+}
+.options{display:grid;gap:12px}
+.option{
+  border:2px solid #e2e8f0;background:white;
+  padding:15px;border-radius:12px;
+  font-size:21px;cursor:pointer;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;
+  transition:.15s;
+}
+.option:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}
+.option:disabled{cursor:default;opacity:1}
+.option .meaning{font-size:14px;color:#64748b}
+.option.correct{
+  background:#dcfce7;border-color:#22c55e;color:#166534;
+}
+.option.wrong{
+  background:#fee2e2;border-color:#ef4444;color:#991b1b;
+}
+.feedback{
+  display:none;text-align:center;
+  margin-top:18px;padding:15px;
+  border-radius:12px;font-size:18px;
+}
+.feedback.good{display:block;background:#dcfce7;color:#166534}
+.feedback.bad{display:block;background:#fee2e2;color:#991b1b}
+.correct-answer{font-size:24px;font-weight:bold;margin-top:8px}
+.next-btn,.restart-btn{
+  border:0;border-radius:10px;padding:13px 20px;
+  font-size:16px;cursor:pointer;font-weight:bold;
+}
+.next-btn{
+  display:none;background:#2563eb;color:white;
+  width:100%;margin-top:15px;
+}
+.restart-btn{background:#e2e8f0;color:#334155;margin:5px}
+.restart-btn:hover{background:#cbd5e1}
+.buttons{text-align:center;margin-top:22px}
 .finish{text-align:center;display:none}
-.finish h2{font-size:30px}
-.final-score{font-size:55px;color:#5967d8;font-weight:bold}
-@media(max-width:450px){
- .container{padding:17px}
- .kanji{font-size:52px}
- .choice{padding:13px}
- .meaning{font-size:11px}
- .actions button{flex:1}
+.finish h2{color:#16a34a}
+.finish-score{font-size:35px;font-weight:bold;margin:20px}
+@media(max-width:480px){
+  body{padding:10px}
+  .container{padding:18px;margin:10px auto}
+  .question{font-size:40px}
+  .option{font-size:19px}
+  .stats{gap:6px}
+  .stat{padding:9px 4px;font-size:13px}
 }
 </style>
 </head>
 <body>
 
-<div class="container" id="game">
-<h1>日本語 Flashcards</h1>
+<div class="container">
+  <h1>เกมทบทวนคำศัพท์ภาษาญี่ปุ่น</h1>
+  <div class="subtitle">เลือกคำอ่านฮิรางานะให้ถูกต้อง</div>
 
-<div class="top">
-<span id="counter">ข้อ 1 / 63</span>
-<span id="scoreLabel">คะแนน 0</span>
-</div>
+  <div id="game">
+    <div class="stats">
+      <div class="stat">คะแนน<strong id="score">0</strong></div>
+      <div class="stat">ตอบถูก<strong id="correctCount">0</strong></div>
+      <div class="stat">ตอบผิด<strong id="wrongCount">0</strong></div>
+    </div>
 
-<div class="bar"><div class="fill" id="progress"></div></div>
+    <div class="progress-bg">
+      <div class="progress" id="progress"></div>
+    </div>
 
-<div class="question">
-<div class="kanji" id="kanji">全部</div>
-<div class="subtitle">เลือกคำอ่านฮิรางานะที่ถูกต้อง</div>
-</div>
+    <div class="question-number" id="questionNumber">ข้อ 1 / 63</div>
+    <div class="question" id="question">全部</div>
 
-<div class="choices" id="choices"></div>
-<div class="feedback" id="feedback"></div>
+    <div class="options" id="options"></div>
 
-<div class="actions">
-<button class="action secondary" onclick="startGame(0)">
-เริ่มใหม่ทั้งหมด
-</button>
-<button class="action secondary" onclick="restartFromQuestion()">
-เริ่มใหม่จากข้อ...
-</button>
-</div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">ถัดไป</button>
+  </div>
 
-<div class="stats">
-<div class="stat">
-<strong id="correctCount">0</strong>
-<small>ตอบถูก</small>
-</div>
-<div class="stat">
-<strong id="wrongCount">0</strong>
-<small>ตอบผิด</small>
-</div>
-<div class="stat">
-<strong id="remaining">63</strong>
-<small>เหลือ</small>
-</div>
-</div>
-</div>
+  <div class="finish" id="finish">
+    <h2>🎉 ทำครบแล้ว!</h2>
+    <div class="finish-score" id="finalScore"></div>
+    <p id="finalDetail"></p>
+  </div>
 
-<div class="container finish" id="finish">
-<h2>🎉 จบเกมแล้ว!</h2>
-<div class="final-score" id="finalScore">0 / 63</div>
-<p id="finalText"></p>
-
-<button class="action secondary" onclick="startGame(0)">
-เริ่มใหม่ทั้งหมด
-</button>
-<button class="action secondary" onclick="restartFromQuestion()">
-เริ่มใหม่จากข้อ...
-</button>
+  <div class="buttons">
+    <button class="restart-btn" onclick="startGame(0)">เริ่มใหม่ทั้งหมด</button>
+    <button class="restart-btn" onclick="restartFromQuestion()">เริ่มใหม่จากข้อ...</button>
+  </div>
 </div>
 
 <script>
@@ -120,14 +144,14 @@ const words = [
 ["鳥","とり","นก"],
 ["低い","ひくい","เตี้ย / ต่ำ"],
 ["首","くび","คอ"],
-["代わる","かわる","เปลี่ยนแทน"],
+["代わる","かわる","เปลี่ยนแทน / ทำหน้าที่แทน"],
 ["晴れる","はれる","(อากาศ) แจ่มใส"],
 ["駅","えき","สถานีรถไฟ"],
 ["草","くさ","หญ้า"],
 ["野菜","やさい","ผัก"],
 ["困る","こまる","ลำบาก / เดือดร้อน"],
 ["立つ","たつ","ยืน / ลุกขึ้น"],
-["林","はやし","ป่าไม้เล็ก ๆ"],
+["林","はやし","ป่าไม้เล็ก ๆ / กลุ่มต้นไม้"],
 ["牛","うし","วัว"],
 ["村","むら","หมู่บ้าน"],
 ["申す","もうす","กล่าว / พูด (ถ่อมตัว)"],
@@ -136,18 +160,18 @@ const words = [
 ["皆様","みなさま","ทุกท่าน"],
 ["田中様","たなかさま","คุณทานากะ"],
 ["最後","さいご","สุดท้าย"],
-["最近","さいきん","ช่วงนี้"],
+["最近","さいきん","ช่วงนี้ / เมื่อไม่นานมานี้"],
 ["お礼","おれい","คำขอบคุณ"],
-["池","いけ","สระน้ำ"],
+["池","いけ","สระน้ำ / บ่อน้ำ"],
 ["運転","うんてん","การขับรถ"],
-["運ぶ","はこぶ","ขนย้าย"],
+["運ぶ","はこぶ","ขนย้าย / นำไป"],
 ["自転車","じてんしゃ","จักรยาน"],
 ["走る","はしる","วิ่ง"],
 ["声","こえ","เสียง (คนหรือสัตว์)"],
 ["短い","みじかい","สั้น"],
 ["食堂","しょくどう","โรงอาหาร"],
 ["答える","こたえる","ตอบ / ตอบคำถาม"],
-["開ける","あける","เปิด"],
+["開ける","あける","เปิด (ประตู หน้าต่าง หรือสิ่งที่ปิดอยู่)"],
 ["東","ひがし","ทิศตะวันออก"],
 ["東京","とうきょう","โตเกียว"],
 ["京都","きょうと","เกียวโต"],
@@ -155,219 +179,230 @@ const words = [
 ["お茶","おちゃ","ชา / น้ำชา"],
 ["止まる","とまる","หยุด / จอด (หยุดเอง)"],
 ["北","きた","ทิศเหนือ"],
-["東北","とうほく","ภูมิภาคโทโฮคุ"],
+["東北","とうほく","ภูมิภาคโทโฮคุ / ภาคตะวันออกเฉียงเหนือของญี่ปุ่น"],
 ["北海道","ほっかいどう","ฮอกไกโด"],
 ["南","みなみ","ทิศใต้"],
-["不便","ふべん","ไม่สะดวก"],
+["不便","ふべん","ไม่สะดวก / ใช้งานลำบาก"],
 ["工場","こうじょう","โรงงาน"],
 ["森","もり","ป่า"],
 ["体","からだ","ร่างกาย"],
-["協力","きょうりょく","ความร่วมมือ"],
+["協力","きょうりょく","ความร่วมมือ / การช่วยเหลือกัน"],
 ["売る","うる","ขาย"],
-["売店","ばいてん","ร้านขายของ"],
+["売店","ばいてん","ร้านขายของ / ร้านค้าเล็ก ๆ"],
 ["問題","もんだい","ปัญหา / ข้อคำถาม"],
 ["社会","しゃかい","สังคม"],
 ["会社","かいしゃ","บริษัท"],
 ["西","にし","ทิศตะวันตก"],
-["西洋","せいよう","โลกตะวันตก"],
-["以上","いじょう","ตั้งแต่...ขึ้นไป / เท่านี้"]
+["西洋","せいよう","โลกตะวันตก / ประเทศทางตะวันตก"],
+["以上","いじょう","ตั้งแต่...ขึ้นไป / มากกว่า... / เท่านี้"]
 ];
 
-const distractors = {
-"ぜんぶ":["せんふ","せんぶ","せんぷ"],
-"いぬ":["いね","いぬう","いの"],
-"くるしい":["くるし","くろしい","くるじい"],
-"ふとる":["ふどる","ふたる","ほとる"],
-"おもい":["おもう","おぼい","おもえ"],
-"かるい":["がるい","かろい","かるえ"],
-"ひく":["ひぐ","ひこ","ひき"],
-"へや":["へゃ","へよ","へわ"],
-"ほんや":["ほんにゃ","ほんよ","ぼんや"],
-"とり":["とれ","どり","とる"],
-"ひくい":["ひぐい","ひこい","ひくえ"],
-"くび":["くみ","くぴ","ぐび"],
-"かわる":["がわる","かわら","かある"],
-"はれる":["ばれる","はれろ","はられる"],
-"えき":["えぎ","いき","えけ"],
-"くさ":["ぐさ","くせ","くしゃ"],
-"やさい":["やざい","やさえ","やしゃい"],
-"こまる":["ごまる","こもる","こまろ"],
-"たつ":["だつ","たづ","たて"],
-"はやし":["ばやし","はやじ","はやす"],
-"うし":["うじ","うち","おし"],
-"むら":["むな","ぶら","むろ"],
-"もうす":["もおす","もうず","もす"],
-"おとうさん":["おとおさん","おとうざん","おとさん"],
-"おかあさん":["おかあざん","おかさん","おがあさん"],
-"みなさま":["みなざま","みなさね","みなさも"],
-"たなかさま":["たなかざま","たなかさね","たなかしま"],
-"さいご":["ざいご","さいこ","さいぐ"],
-"さいきん":["ざいきん","さいぎん","さいけん"],
-"おれい":["おれえ","おれり","おれいん"],
-"いけ":["いげ","いこ","いけえ"],
-"うんてん":["うんでん","うんてい","うんてんん"],
-"はこぶ":["はごぶ","はこぷ","はくぶ"],
-"じてんしゃ":["じでんしゃ","じてんじゃ","してんしゃ"],
-"はしる":["ばしる","はじる","はしろ"],
-"こえ":["ごえ","こい","こへ"],
-"みじかい":["みぢかい","みじがい","みじかえ"],
-"しょくどう":["しょくとう","じょくどう","しょくどお"],
-"こたえる":["ごたえる","こだえる","こたえろ"],
-"あける":["あげる","あきる","あけろ"],
-"ひがし":["びがし","ひかし","ひがじ"],
-"とうきょう":["どうきょう","とうきょ","ときょう"],
-"きょうと":["ぎょうと","きょと","きょうど"],
-"ちゃいろ":["じゃいろ","ちゃえろ","ちゃいろう"],
-"おちゃ":["おじゃ","おちや","おちゃあ"],
-"とまる":["どまる","とめる","とまろ"],
-"きた":["ぎた","きて","きだ"],
-"とうほく":["どうほく","とうぼく","とほく"],
-"ほっかいどう":["ほっがいどう","ほかいどう","ほっかいど"],
-"みなみ":["みなに","みなめ","びなみ"],
-"ふべん":["ぶべん","ふへん","ふべい"],
-"こうじょう":["ごうじょう","こうしょう","こうじょ"],
-"もり":["ぼり","もれ","むり"],
-"からだ":["がらだ","からた","かだら"],
-"きょうりょく":["ぎょうりょく","きょうりょぐ","きょりょく"],
-"うる":["うろ","うるう","うぬ"],
-"ばいてん":["ばいでん","はいでん","ばいてい"],
-"もんだい":["もんたい","ぼんだい","もんでい"],
-"しゃかい":["じゃかい","しゃがい","しゃかえ"],
-"かいしゃ":["がいしゃ","かいじゃ","かいしょ"],
-"にし":["にじ","みし","にす"],
-"せいよう":["ぜいよう","せいよ","せいおう"],
-"いじょう":["いしょう","いじょ","いちょう"]
-};
+let index = 0;
+let score = 0;
+let correct = 0;
+let wrong = 0;
+let locked = false;
+let autoTimer = null;
+let sessionTotal = words.length;
+let answered = 0;
 
-let index=0,score=0,wrong=0,locked=false,options=[];
-let autoTimer=null;
+const kana = [
+"あ","い","う","え","お","か","き","く","け","こ",
+"さ","し","す","せ","そ","た","ち","つ","て","と",
+"な","に","ぬ","ね","の","は","ひ","ふ","へ","ほ",
+"ま","み","む","め","も","や","ゆ","よ",
+"ら","り","る","れ","ろ","わ","を","ん"
+];
 
 function shuffle(array){
- let a=[...array];
- for(let i=a.length-1;i>0;i--){
-  let j=Math.floor(Math.random()*(i+1));
-  [a[i],a[j]]=[a[j],a[i]];
- }
- return a;
+  return array.sort(() => Math.random() - 0.5);
 }
 
-function startGame(startAt=0){
- clearTimeout(autoTimer);
- index=startAt;
- score=0;
- wrong=0;
- document.getElementById("game").style.display="block";
- document.getElementById("finish").style.display="none";
- render();
+// สร้างตัวเลือกคำอ่านที่คล้ายกัน
+function makeChoices(reading){
+  const choices = new Set([reading]);
+  let attempts = 0;
+
+  while(choices.size < 4 && attempts < 500){
+    attempts++;
+    let chars = [...reading];
+    let position = Math.floor(Math.random() * chars.length);
+    let replacement = kana[Math.floor(Math.random() * kana.length)];
+
+    if(replacement === chars[position]) continue;
+
+    chars[position] = replacement;
+    let candidate = chars.join("");
+
+    if(candidate !== reading) choices.add(candidate);
+  }
+
+  // สำรองกรณีสร้างตัวเลือกไม่ครบ
+  while(choices.size < 4){
+    choices.add(reading + kana[Math.floor(Math.random() * kana.length)]);
+  }
+
+  return shuffle([...choices]);
+}
+
+function startGame(startAt = 0){
+  clearTimeout(autoTimer);
+
+  index = startAt;
+  score = 0;
+  correct = 0;
+  wrong = 0;
+  answered = 0;
+  sessionTotal = words.length - startAt;
+  locked = false;
+
+  document.getElementById("game").style.display = "block";
+  document.getElementById("finish").style.display = "none";
+
+  updateStats();
+  renderQuestion();
 }
 
 function restartFromQuestion(){
- const choice=prompt("ต้องการเริ่มใหม่ตั้งแต่ข้อที่เท่าไหร่? (1-63)");
- if(choice===null||choice.trim()==="")return;
- const number=Number(choice);
- if(!Number.isInteger(number)||number<1||number>63){
-  alert("กรุณาเลือกข้อ 1-63");
-  return;
- }
- startGame(number-1);
-}
+  let number = prompt("ต้องการเริ่มใหม่จากข้อที่เท่าไหร่? (1-63)");
 
-function render(){
- clearTimeout(autoTimer);
- locked=false;
- let word=words[index];
+  if(number === null || number.trim() === "") return;
 
- document.getElementById("counter").textContent=`ข้อ ${index+1} / 63`;
- document.getElementById("scoreLabel").textContent=`คะแนน ${score}`;
- document.getElementById("progress").style.width=`${index/63*100}%`;
- document.getElementById("kanji").textContent=word[0];
- document.getElementById("feedback").className="feedback";
- document.getElementById("feedback").textContent="";
+  number = Number(number);
 
- let wrongAnswers=distractors[word[1]]||[
-  word[1]+"う",
-  word[1].slice(0,-1)+"え",
-  word[1].replace(/う/,"お")
- ];
+  if(!Number.isInteger(number) || number < 1 || number > 63){
+    alert("กรุณากรอกหมายเลขข้อ 1-63");
+    return;
+  }
 
- options=shuffle([word[1],...wrongAnswers.slice(0,3)]);
-
- let box=document.getElementById("choices");
- box.innerHTML="";
-
- options.forEach((option,i)=>{
-  let button=document.createElement("button");
-  button.className="choice";
-  button.innerHTML=`
-   <span class="num">${i+1}</span>
-   <span class="kana">${option}</span>
-   <span class="meaning">${word[2]}</span>`;
-  button.onclick=()=>answer(i);
-  box.appendChild(button);
- });
-
- updateStats();
-}
-
-function answer(selected){
- if(locked)return;
- locked=true;
-
- let word=words[index];
- let correct=options[selected]===word[1];
-
- if(correct)score++;
- else wrong++;
-
- [...document.querySelectorAll(".choice")].forEach((button,i)=>{
-  button.disabled=true;
-  if(options[i]===word[1])button.classList.add("correct");
-  if(i===selected&&!correct)button.classList.add("wrong");
- });
-
- let feedback=document.getElementById("feedback");
- feedback.className="feedback show "+(correct?"good":"bad");
-
- feedback.innerHTML=correct
-  ?`✓ ถูกต้อง! <b>${word[1]}</b> = ${word[2]}`
-  :`✗ ยังไม่ถูก คำตอบที่ถูกคือ <b>${word[1]}</b> = ${word[2]}`;
-
- document.getElementById("scoreLabel").textContent=`คะแนน ${score}`;
- updateStats();
-
- // ถูก: ไปข้อต่อไปทันที
- // ผิด: แสดงเฉลย 1 วินาที แล้วไปข้อต่อไป
- if(correct){
-  nextQuestion();
- }else{
-  autoTimer=setTimeout(nextQuestion,1000);
- }
+  startGame(number - 1);
 }
 
 function updateStats(){
- document.getElementById("correctCount").textContent=score;
- document.getElementById("wrongCount").textContent=wrong;
- document.getElementById("remaining").textContent=63-index-(locked?1:0);
+  document.getElementById("score").textContent = score;
+  document.getElementById("correctCount").textContent = correct;
+  document.getElementById("wrongCount").textContent = wrong;
+
+  let percent = (answered / sessionTotal) * 100;
+  document.getElementById("progress").style.width = percent + "%";
+}
+
+function renderQuestion(){
+  locked = false;
+
+  const word = words[index];
+
+  document.getElementById("questionNumber").textContent =
+    `ข้อ ${index + 1} / 63`;
+
+  document.getElementById("question").textContent = word[0];
+
+  document.getElementById("feedback").className = "feedback";
+  document.getElementById("feedback").style.display = "none";
+
+  document.getElementById("nextBtn").style.display = "none";
+
+  const options = makeChoices(word[1]);
+  const container = document.getElementById("options");
+  container.innerHTML = "";
+
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.className = "option";
+
+    button.innerHTML = `
+      <span>${option}</span>
+      <span class="meaning">${word[2]}</span>
+    `;
+
+    button.onclick = () => answer(option, button);
+    container.appendChild(button);
+  });
+}
+
+function answer(selected, button){
+  if(locked) return;
+
+  locked = true;
+  const word = words[index];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach(btn => btn.disabled = true);
+
+  answered++;
+
+  if(selected === word[1]){
+    score++;
+    correct++;
+
+    button.classList.add("correct");
+
+    const feedback = document.getElementById("feedback");
+    feedback.className = "feedback good";
+    feedback.textContent = "✓ ถูกต้อง!";
+    feedback.style.display = "block";
+
+    updateStats();
+
+    // ตอบถูกแล้วไปข้อถัดไปอัตโนมัติ
+    autoTimer = setTimeout(() => {
+      nextQuestion();
+    }, 650);
+
+  }else{
+    wrong++;
+    button.classList.add("wrong");
+
+    // ทำเครื่องหมายคำตอบที่ถูกเป็นสีเขียว
+    buttons.forEach(btn => {
+      if(btn.querySelector("span").textContent === word[1]){
+        btn.classList.add("correct");
+      }
+    });
+
+    const feedback = document.getElementById("feedback");
+    feedback.className = "feedback bad";
+    feedback.innerHTML = `
+      ✗ ยังไม่ถูกต้อง<br>
+      คำตอบที่ถูกต้องคือ
+      <div class="correct-answer">${word[1]}</div>
+    `;
+    feedback.style.display = "block";
+
+    updateStats();
+
+    // ตอบผิดต้องกดปุ่มถัดไปเอง
+    document.getElementById("nextBtn").style.display = "block";
+  }
 }
 
 function nextQuestion(){
- clearTimeout(autoTimer);
+  clearTimeout(autoTimer);
 
- index++;
+  index++;
 
- if(index>=63){
-  document.getElementById("game").style.display="none";
-  document.getElementById("finish").style.display="block";
-  document.getElementById("finalScore").textContent=`${score} / 63`;
-  document.getElementById("finalText").textContent=
-   `ตอบถูก ${score} ข้อ และตอบผิด ${wrong} ข้อ`;
-  return;
- }
+  if(index >= words.length){
+    finishGame();
+    return;
+  }
 
- render();
+  renderQuestion();
 }
 
+function finishGame(){
+  document.getElementById("game").style.display = "none";
+  document.getElementById("finish").style.display = "block";
+
+  document.getElementById("finalScore").textContent =
+    `${score} / ${sessionTotal}`;
+
+  document.getElementById("finalDetail").textContent =
+    `ตอบถูก ${correct} ข้อ | ตอบผิด ${wrong} ข้อ`;
+}
+
+// เริ่มเกม
 startGame(0);
 </script>
+
 </body>
 </html>
