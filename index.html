@@ -30,10 +30,8 @@ h1{text-align:center;color:#5967d8}
 .good{background:#effaf4;color:#168653}
 .bad{background:#fff0f1;color:#b52e3b}
 button.action{border:0;border-radius:12px;padding:13px 18px;cursor:pointer;font-size:15px;font-weight:bold}
-.primary{background:#5967d8;color:white;flex:1}
 .secondary{background:#eeeef5;color:#444}
 .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-button:disabled{opacity:.5;cursor:not-allowed}
 .stats{display:flex;gap:10px;margin-top:20px}
 .stat{flex:1;background:#f6f7fb;padding:12px;border-radius:12px;text-align:center}
 .stat strong{display:block;font-size:22px}
@@ -60,9 +58,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <span id="scoreLabel">คะแนน 0</span>
 </div>
 
-<div class="bar">
-<div class="fill" id="progress"></div>
-</div>
+<div class="bar"><div class="fill" id="progress"></div></div>
 
 <div class="question">
 <div class="kanji" id="kanji">全部</div>
@@ -76,13 +72,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="action secondary" onclick="startGame(0)">
 เริ่มใหม่ทั้งหมด
 </button>
-
 <button class="action secondary" onclick="restartFromQuestion()">
 เริ่มใหม่จากข้อ...
-</button>
-
-<button class="action primary" id="next" onclick="nextQuestion()" disabled>
-ข้อต่อไป
 </button>
 </div>
 
@@ -107,10 +98,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="final-score" id="finalScore">0 / 63</div>
 <p id="finalText"></p>
 
-<button class="action primary" onclick="startGame(0)">
-เล่นใหม่ทั้งหมด
+<button class="action secondary" onclick="startGame(0)">
+เริ่มใหม่ทั้งหมด
 </button>
-
 <button class="action secondary" onclick="restartFromQuestion()">
 เริ่มใหม่จากข้อ...
 </button>
@@ -183,7 +173,6 @@ const words = [
 ["以上","いじょう","ตั้งแต่...ขึ้นไป / เท่านี้"]
 ];
 
-// คำอ่านหลอกที่คล้ายกับคำตอบ
 const distractors = {
 "ぜんぶ":["せんふ","せんぶ","せんぷ"],
 "いぬ":["いね","いぬう","いの"],
@@ -250,11 +239,8 @@ const distractors = {
 "いじょう":["いしょう","いじょ","いちょう"]
 };
 
-let index=0;
-let score=0;
-let wrong=0;
-let locked=false;
-let options=[];
+let index=0,score=0,wrong=0,locked=false,options=[];
+let autoTimer=null;
 
 function shuffle(array){
  let a=[...array];
@@ -265,35 +251,29 @@ function shuffle(array){
  return a;
 }
 
-// เริ่มเกมจากข้อที่กำหนด
 function startGame(startAt=0){
+ clearTimeout(autoTimer);
  index=startAt;
  score=0;
  wrong=0;
-
  document.getElementById("game").style.display="block";
  document.getElementById("finish").style.display="none";
-
  render();
 }
 
-// เริ่มใหม่จากข้อที่ผู้เล่นเลือก
 function restartFromQuestion(){
  const choice=prompt("ต้องการเริ่มใหม่ตั้งแต่ข้อที่เท่าไหร่? (1-63)");
-
- if(choice===null || choice.trim()==="")return;
-
+ if(choice===null||choice.trim()==="")return;
  const number=Number(choice);
-
  if(!Number.isInteger(number)||number<1||number>63){
   alert("กรุณาเลือกข้อ 1-63");
   return;
  }
-
  startGame(number-1);
 }
 
 function render(){
+ clearTimeout(autoTimer);
  locked=false;
  let word=words[index];
 
@@ -301,11 +281,8 @@ function render(){
  document.getElementById("scoreLabel").textContent=`คะแนน ${score}`;
  document.getElementById("progress").style.width=`${index/63*100}%`;
  document.getElementById("kanji").textContent=word[0];
-
  document.getElementById("feedback").className="feedback";
  document.getElementById("feedback").textContent="";
- document.getElementById("next").disabled=true;
- document.getElementById("next").textContent=index===62?"ดูผลคะแนน":"ข้อต่อไป";
 
  let wrongAnswers=distractors[word[1]]||[
   word[1]+"う",
@@ -313,7 +290,6 @@ function render(){
   word[1].replace(/う/,"お")
  ];
 
- // สุ่มเฉพาะตำแหน่งช้อยส์ ไม่สุ่มลำดับคำศัพท์
  options=shuffle([word[1],...wrongAnswers.slice(0,3)]);
 
  let box=document.getElementById("choices");
@@ -326,7 +302,6 @@ function render(){
    <span class="num">${i+1}</span>
    <span class="kana">${option}</span>
    <span class="meaning">${word[2]}</span>`;
-
   button.onclick=()=>answer(i);
   box.appendChild(button);
  });
@@ -336,8 +311,8 @@ function render(){
 
 function answer(selected){
  if(locked)return;
-
  locked=true;
+
  let word=words[index];
  let correct=options[selected]===word[1];
 
@@ -346,18 +321,11 @@ function answer(selected){
 
  [...document.querySelectorAll(".choice")].forEach((button,i)=>{
   button.disabled=true;
-
-  if(options[i]===word[1]){
-   button.classList.add("correct");
-  }
-
-  if(i===selected&&!correct){
-   button.classList.add("wrong");
-  }
+  if(options[i]===word[1])button.classList.add("correct");
+  if(i===selected&&!correct)button.classList.add("wrong");
  });
 
  let feedback=document.getElementById("feedback");
-
  feedback.className="feedback show "+(correct?"good":"bad");
 
  feedback.innerHTML=correct
@@ -365,9 +333,15 @@ function answer(selected){
   :`✗ ยังไม่ถูก คำตอบที่ถูกคือ <b>${word[1]}</b> = ${word[2]}`;
 
  document.getElementById("scoreLabel").textContent=`คะแนน ${score}`;
- document.getElementById("next").disabled=false;
-
  updateStats();
+
+ // ถูก: ไปข้อต่อไปทันที
+ // ผิด: แสดงเฉลย 1 วินาที แล้วไปข้อต่อไป
+ if(correct){
+  nextQuestion();
+ }else{
+  autoTimer=setTimeout(nextQuestion,1000);
+ }
 }
 
 function updateStats(){
@@ -377,18 +351,16 @@ function updateStats(){
 }
 
 function nextQuestion(){
- if(!locked)return;
+ clearTimeout(autoTimer);
 
  index++;
 
  if(index>=63){
   document.getElementById("game").style.display="none";
   document.getElementById("finish").style.display="block";
-
   document.getElementById("finalScore").textContent=`${score} / 63`;
   document.getElementById("finalText").textContent=
    `ตอบถูก ${score} ข้อ และตอบผิด ${wrong} ข้อ`;
-
   return;
  }
 
